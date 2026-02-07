@@ -1,17 +1,22 @@
-import "./index.css";
 import { Composition } from "remotion";
-import { MyComposition } from "./Composition";
+import { DemoMain } from "./DemoMain";
+import "./index.css";
+import { loadFont as loadPlayfair } from "@remotion/google-fonts/PlayfairDisplay";
+import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
+
+loadPlayfair();
+loadInter();
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id="MyComp"
-        component={MyComposition}
-        durationInFrames={60}
+        id="DemoMain"
+        component={DemoMain}
+        durationInFrames={2400}
         fps={30}
-        width={1280}
-        height={720}
+        width={1920}
+        height={1080}
       />
     </>
   );
