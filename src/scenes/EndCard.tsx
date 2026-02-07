@@ -7,8 +7,8 @@ import { Github } from "lucide-react";
 export const EndCard: React.FC = () => {
   const frame = useCurrentFrame();
 
-  const opacity = interpolate(frame, [0, 20], [0, 1]);
-  const scale = interpolate(frame, [0, 100], [1, 1.05]);
+  const opacity = interpolate(frame, [0, 30], [0, 1]);
+  const scale = interpolate(frame, [0, 150], [1, 1.05]);
 
   return (
     <Background>

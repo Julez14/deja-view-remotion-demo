@@ -11,6 +11,7 @@
     "@remotion/media": "^4.0.419",
     "@remotion/shapes": "^4.0.419",
     "@remotion/tailwind-v4": "4.0.419",
+    "@remotion/transitions": "^4.0.419",
     "lucide-react": "^0.563.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",

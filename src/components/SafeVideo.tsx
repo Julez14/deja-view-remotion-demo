@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Video, type VideoProps } from "@remotion/media";
-import { continueRender, delayRender, staticFile } from "remotion";
+import React from "react";
+import { OffthreadVideo, staticFile } from "remotion";
 import { VideoPlaceholder } from "./VideoPlaceholder";
 
 export const SafeVideo: React.FC<SafeVideoProps> = ({ 
@@ -9,76 +8,48 @@ export const SafeVideo: React.FC<SafeVideoProps> = ({
   placeholderHeight,
   ...props 
 }) => {
-  const [status, setStatus] = useState<"checking" | "ok" | "missing" | "error">(
-    "checking",
-  );
-
-  const [handle] = useState(() => delayRender(`Checking video ${src}`));
-
   const filename = src.split("/").pop() || src;
   const url = staticFile(src);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const run = async () => {
-      try {
-        // Prefer HEAD (fast). If not supported, fall back to a tiny GET.
-        let res = await fetch(url, { method: "HEAD" });
-        if (res.status === 405 || res.status === 501) {
-          res = await fetch(url, {
-            method: "GET",
-            headers: { Range: "bytes=0-0" },
-          });
-        }
-
-        if (cancelled) return;
-        setStatus(res.ok ? "ok" : "missing");
-      } catch {
-        if (cancelled) return;
-        setStatus("missing");
-      } finally {
-        if (!cancelled) {
-          continueRender(handle);
-        }
-      }
-    };
-
-    run();
-
-    return () => {
-      cancelled = true;
-      continueRender(handle);
-    };
-  }, [handle, url]);
-
-  if (status !== "ok") {
-    return (
-      <VideoPlaceholder
-        filename={filename}
-        width={placeholderWidth}
-        height={placeholderHeight}
-      />
-    );
-  }
-
   return (
-    <Video
-      {...props}
-      src={url}
-      onError={() => {
-        // Prevent Remotion from throwing a fatal playback error.
-        // We re-render a placeholder on the next tick.
-        setStatus("error");
-        return "fallback";
-      }}
-    />
+    <VideoErrorBoundary
+      fallback={
+        <VideoPlaceholder
+          filename={filename}
+          width={placeholderWidth}
+          height={placeholderHeight}
+        />
+      }
+    >
+      {/* OffthreadVideo avoids HTML5 playback stutter/flicker and is frame-perfect. */}
+      <OffthreadVideo {...props} src={url} />
+    </VideoErrorBoundary>
   );
 };
 
-type SafeVideoProps = Omit<VideoProps, "src"> & {
+type SafeVideoProps = Omit<React.ComponentProps<typeof OffthreadVideo>, "src"> & {
   /** Path under `public/`, e.g. `assets/pinterest.mp4` */
   src: string;
   placeholderWidth?: number | string;
   placeholderHeight?: number | string;
 };
+
+class VideoErrorBoundary extends React.Component<
+  { fallback: React.ReactNode; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    // Intentionally swallow to show fallback.
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}

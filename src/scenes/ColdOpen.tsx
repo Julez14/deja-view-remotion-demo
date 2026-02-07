@@ -10,17 +10,17 @@ export const ColdOpen: React.FC = () => {
   const titleEntrance = spring({
     frame,
     fps,
-    config: { damping: 12 },
+    config: { damping: 200, stiffness: 100, mass: 3 },
   });
 
   const subtitleEntrance = spring({
-    frame: frame - 15, // Delay by 0.5s
+    frame: frame - 20, // Delay by ~0.66s
     fps,
-    config: { damping: 12 },
+    config: { damping: 200, stiffness: 100, mass: 3 },
   });
 
-  const titleOpacity = interpolate(frame, [0, 20], [0, 1]);
-  const subtitleOpacity = interpolate(frame, [15, 35], [0, 1]);
+  const titleOpacity = interpolate(frame, [0, 40], [0, 1]);
+  const subtitleOpacity = interpolate(frame, [20, 60], [0, 1]);
 
   return (
     <Background>

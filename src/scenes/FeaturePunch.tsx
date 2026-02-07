@@ -53,7 +53,6 @@ export const FeaturePunch: React.FC = () => {
            src="assets/world.mp4"
            style={{ width: "100%", height: "100%", objectFit: "cover", filter: "blur(20px)", opacity: 0.5 }} 
            muted
-           loop
          />
       </AbsoluteFill>
       
